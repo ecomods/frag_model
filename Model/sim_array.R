@@ -191,15 +191,15 @@ if (export_states) {
 recorded_steps <- names(results)
 sampled_files <- character()
 
-  # If "fixed" sampling method is selected, we need to define a fixed subset of cells.
-  if ("fixed" %in% sampling_methods) {
-    # Draw n_samples cells from the last recorded, which will be used for all recorded steps.
-    samp_cells <- habitat_cells(results[[length(results)]], n_samples, seed = seeds$sampling)
-  }
+# If "fixed" sampling method is selected, we need to define a fixed subset of cells.
+if ("fixed" %in% sampling_methods) {
+  # Draw n_samples cells from the last recorded, which will be used for all recorded steps.
+  samp_cells <- habitat_cells(results[[length(results)]], n_samples, seed = seeds$sampling)
   # sample_cells will use the seed attribute of samp_cells for the seed_sampling
   # column in the output, so we don't need to manually add it.
   # We can ensure that the seed attribute is correctly set:
   stopifnot(identical(attr(samp_cells, "seed"), seeds$sampling))
+}
 
 
 # For each selected sampling method we will create a single CSV file 
