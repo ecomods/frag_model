@@ -154,7 +154,7 @@ sim_select <- function(
   } else {
     suffixes <- c(all = "all", checkerboard = "cb", random = "rand", fixed = "fixed")
     pattern <- paste0("_(", paste(suffixes[sampled], collapse = "|"), ")\\.csv$")
-    selected <- str_split(as.character(matches$sampled_files), "; ") %>%
+    selected <- stringr::str_split(as.character(matches$sampled_files), "; ") %>%
       lapply(str_subset, pattern = pattern)
     label <- paste(sampled, collapse = "/")
   }
