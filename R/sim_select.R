@@ -156,10 +156,6 @@ sim_ids <- function(
   ..., 
   log_file = here("output/simulations_log.csv")
 ) {
-
-  qs <- dplyr::enquos(...)
-  used_vars <- unique(unlist(lapply(qs, function(q) all.vars(rlang::quo_get_expr(q)))))
-  print(used_vars)
   
   # Check that log file exists and read it in
   if (!file.exists(log_file)) {

@@ -102,12 +102,16 @@ gg_dd_core_full
 # Compute distance decay for each dataset in the core series with `binary = TRUE`
 dd_core_sor <- map(
   data_core_full, 
-  ~ grouped_ddecay(
+  ~ quietly(grouped_ddecay)(
     model_sample = .x,
     binary = TRUE,
     distvec = seq(0, 25, length.out = 200)
   )
 )
+dd_core_sor_msg <- map(dd_core_sor, "messages")
+dd_core_sor <- map(dd_core_sor, "result")
+unique(unlist(dd_core_sor_msg), use.names = FALSE) |> 
+  walk(cat)
 
 # Merge results into a single data frame
 dd_sor_merged <- bind_rows(dd_core_sor) |>
@@ -180,7 +184,7 @@ gg_div_core_full_merged
 
     ### 1.1.3 Combined plots -----
 
-gg_core_combined <- (free(gg_div_core_full_merged) / gg_dd_core_full) +
+gg_core_combined <- (gg_div_core_full_merged / free(gg_dd_core_full)) +
   plot_layout(heights = c(1, 1.5)) &
   plot_annotation(title = "All habitat cells", tag_levels = "a") &
   theme(plot.tag = element_text(face = "bold", size = 14))
@@ -304,7 +308,11 @@ sum(duplicated(habitat_seeds))
 # No seed duplicates, ready for analysis!
 
 # Get paths for full samples
-paths_hab <- sim_select(sim_id %in% habitat_ids, sampled = "all")
+paths_hab <- sim_select(
+  habitat %in% c(0.1, 0.3, 0.5), 
+  vars = c("fragmentation", "habitat"), 
+  sampled = "all"
+)
 
 # Read in data
 data_hab <- map(here(paths_hab), fread)
@@ -414,7 +422,11 @@ sum(duplicated(dispersal_seeds))
 # No seed duplicates, ready for analysis!
 
 # Get paths for full samples
-dispersal_paths <- sim_select(sim_id %in% dispersal_ids, sampled = "all")
+dispersal_paths <- sim_select(
+  dispersal_dist %in% c(1, 4, 8),
+  vars = c("fragmentation", "dispersal_dist"),
+  sampled = "all"
+)
 
 # Read in data
 dispersal_data <- map(here(dispersal_paths), fread)
@@ -557,7 +569,11 @@ sum(duplicated(ac_seeds))
 ac_ids <- ac_ids[!duplicated(ac_seeds)]
 
 # Get paths for full samples
-paths_ac <- sim_select(sim_id %in% ac_ids, sampled = "all")
+paths_ac <- sim_select(
+  ac_amount %in% c(0, 0.5, 1), dispersal_type == "short_long",
+  vars = c("fragmentation", "ac_amount"),
+  sampled = "all"
+)
 
 # Read in data
 data_ac <- map(here(paths_ac), fread)
@@ -685,7 +701,11 @@ sum(duplicated(random_seeds))
 # No seed duplicates, ready for analysis!
 
 # Get paths for full samples
-paths_random <- sim_select(sim_id %in% random_ids, sampled = "all")
+paths_random <- sim_select(
+  dispersal_type == "random", ac_amount == 0.7,
+  vars = c("fragmentation", "dispersal_type"), 
+  sampled = "all"
+)
 
 # Read in data
 data_random <- map(here(paths_random), fread)
